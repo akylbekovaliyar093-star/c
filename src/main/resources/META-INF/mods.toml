@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="chunklimit"
+version="1.0.0"
+displayName="Chunk Limit"
+description='''
+Raises the client render-distance option to 64 chunks and applies
+server-side view/simulation distance settings for compatible servers.
+'''
+
+[[dependencies.chunklimit]]
+modId="forge"
+mandatory=true
+versionRange="[47.2.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.chunklimit]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
+
+[[mixins]]
+config="chunklimit.mixins.json"
