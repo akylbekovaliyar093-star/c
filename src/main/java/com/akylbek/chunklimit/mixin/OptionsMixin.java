@@ -1,5 +1,6 @@
 package com.akylbek.chunklimit.mixin;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
@@ -27,15 +28,29 @@ public abstract class OptionsMixin {
     private static void chunklimit$setMaximum(OptionInstance<Integer> option, int maximum) {
         try {
             OptionInstance.IntRange expandedRange = new OptionInstance.IntRange(2, maximum);
+            boolean rangeUpdated = false;
+            boolean codecUpdated = false;
 
-            Field valuesField = OptionInstance.class.getDeclaredField("values");
-            valuesField.setAccessible(true);
-            valuesField.set(option, expandedRange);
+            for (Field field : OptionInstance.class.getDeclaredFields()) {
+                field.setAccessible(true);
+                Object currentValue = field.get(option);
 
-            Field codecField = OptionInstance.class.getDeclaredField("codec");
-            codecField.setAccessible(true);
-            codecField.set(option, expandedRange.codec());
-        } catch (ReflectiveOperationException exception) {
+                // Find the range by its runtime type instead of a field name,
+                // because Minecraft's production names are remapped.
+                if (currentValue instanceof OptionInstance.IntRange) {
+                    field.set(option, expandedRange);
+                    rangeUpdated = true;
+                } else if (currentValue instanceof Codec<?>) {
+                    field.set(option, expandedRange.codec());
+                    codecUpdated = true;
+                }
+            }
+
+            if (!rangeUpdated || !codecUpdated) {
+                throw new NoSuchFieldException("Could not locate range/codec fields (range="
+                        + rangeUpdated + ", codec=" + codecUpdated + ")");
+            }
+        } catch (ReflectiveOperationException | RuntimeException exception) {
             throw new IllegalStateException("Chunk Limit could not expand a distance option to " + maximum, exception);
         }
     }
