@@ -36,6 +36,8 @@ public abstract class OptionsMixin {
             throw new IllegalStateException("Unsupported chunk distance option range: " + currentValues.getClass().getName());
         }
 
-        accessor.chunklimit$setValues(new OptionInstance.IntRange(minimum, maximum));
+        OptionInstance.IntRange expandedRange = new OptionInstance.IntRange(minimum, maximum);
+        accessor.chunklimit$setValues(expandedRange);
+        accessor.chunklimit$setCodec(expandedRange.codec());
     }
 }
